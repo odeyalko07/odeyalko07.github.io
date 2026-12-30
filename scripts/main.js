@@ -3,13 +3,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const dotsContainer = document.getElementById('bgDots');
     if (dotsContainer) {
         const count = Math.floor(Math.random() * 5) + 3;
-        const colors = [
-            'rgba(255, 179, 71, 0.9)',
-            'rgba(255, 107, 157, 0.9)',
-            'rgba(107, 179, 255, 0.9)',
-            'rgba(180, 107, 255, 0.9)',
-            'rgba(255, 230, 107, 0.9)'
-        ];
+        const isNewYear = document.documentElement.classList.contains('new-year');
+
+        const colors = isNewYear
+            ? [
+                'rgba(255, 213, 79, 0.9)',
+                'rgba(76, 175, 122, 0.9)',
+                'rgba(229, 57, 53, 0.85)',
+                'rgba(129, 212, 250, 0.9)',
+                'rgba(255, 255, 255, 0.85)'
+            ]
+            : [
+                'rgba(255, 179, 71, 0.9)',
+                'rgba(255, 107, 157, 0.9)',
+                'rgba(107, 179, 255, 0.9)',
+                'rgba(180, 107, 255, 0.9)',
+                'rgba(255, 230, 107, 0.9)'
+            ];
 
         for (let i = 0; i < count; i++) {
             const dot = document.createElement('span');
@@ -25,6 +35,123 @@ document.addEventListener('DOMContentLoaded', () => {
             dot.style.background = `radial-gradient(circle, ${color}, transparent 70%)`;
             dotsContainer.appendChild(dot);
         }
+    }
+
+    // === Новогодний снег и гирлянда (только в декабре/январе) ===
+    const isNewYear = document.documentElement.classList.contains('new-year');
+    if (isNewYear) {
+        // --- Снежинки ---
+        const snowLayer = document.getElementById('snowLayer');
+        if (snowLayer) {
+            const flakeChars = ['❄', '❅', '❆', '✻', '✼', '•'];
+            const flakeCount = window.innerWidth < 600 ? 18 : 32;
+
+            for (let i = 0; i < flakeCount; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snowflake';
+                flake.textContent = flakeChars[Math.floor(Math.random() * flakeChars.length)];
+
+                const size = 10 + Math.random() * 16;
+                const left = Math.random() * 100;
+                const duration = 8 + Math.random() * 12;
+                const delay = -Math.random() * 20;
+                const drift = (Math.random() * 80 - 40).toFixed(0);
+
+                flake.style.left = left + 'vw';
+                flake.style.fontSize = size + 'px';
+                flake.style.animationDuration = duration + 's';
+                flake.style.animationDelay = delay + 's';
+                flake.style.setProperty('--drift', drift + 'px');
+                flake.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+
+                snowLayer.appendChild(flake);
+            }
+        }
+
+        // --- Гирлянда (реалистичная дуга с лампочками) ---
+        const garlandWire = document.getElementById('garlandWire');
+        const garlandBulbs = document.getElementById('garlandBulbs');
+
+        function buildGarland() {
+            if (!garlandWire || !garlandBulbs) return;
+
+            const width = window.innerWidth;
+            const height = 64;
+
+            // Ширина SVG = ширина окна, высота = 64
+            garlandWire.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            garlandWire.setAttribute('width', width);
+            garlandWire.setAttribute('height', height);
+            garlandWire.innerHTML = '';
+
+            // Провисающая дуга: несколько сегментов, чтобы провод выглядел естественно.
+            const sag = 34;               // глубина провисания
+            const segments = Math.max(2, Math.round(width / 480));
+            const segWidth = width / segments;
+
+            let pathD = `M 0 4`;
+            const bulbPositions = [];
+
+            for (let s = 0; s < segments; s++) {
+                const x0 = s * segWidth;
+                const x1 = x0 + segWidth;
+                const cx1 = x0 + segWidth * 0.25;
+                const cx2 = x0 + segWidth * 0.75;
+                const cy = 4 + sag;
+                const ex = x1;
+                const ey = 4;
+
+                // Кривая Безье: провисание вниз
+                pathD += ` C ${cx1} ${cy}, ${cx2} ${cy}, ${ex} ${ey}`;
+
+                // Лампочки вдоль сегмента
+                const bulbsInSegment = Math.max(4, Math.round(segWidth / 55));
+                for (let i = 0; i < bulbsInSegment; i++) {
+                    const t = (i + 0.5) / bulbsInSegment;
+                    // Точка на кривой Безье (кубическая) при параметре t
+                    const mt = 1 - t;
+                    const bx =
+                        mt * mt * mt * x0 +
+                        3 * mt * mt * t * cx1 +
+                        3 * mt * t * t * cx2 +
+                        t * t * t * ex;
+                    const by =
+                        mt * mt * mt * 4 +
+                        3 * mt * mt * t * cy +
+                        3 * mt * t * t * cy +
+                        t * t * t * 4;
+
+                    bulbPositions.push({ x: bx, y: by });
+                }
+            }
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', pathD);
+            garlandWire.appendChild(path);
+
+            // Цвета
+            const colors = ['gold', 'green', 'red', 'blue'];
+            garlandBulbs.innerHTML = '';
+
+            bulbPositions.forEach((pos, idx) => {
+                const bulb = document.createElement('span');
+                bulb.className = 'garland-bulb color-' + colors[idx % colors.length];
+                bulb.style.left = pos.x + 'px';
+                bulb.style.top = pos.y + 'px';
+                // небольшая случайная фаза
+                bulb.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+                garlandBulbs.appendChild(bulb);
+            });
+        }
+
+        buildGarland();
+
+        // Перестраиваем при ресайзе (с дебаунсом)
+        let garlandResizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(garlandResizeTimer);
+            garlandResizeTimer = setTimeout(buildGarland, 200);
+        });
     }
 
     // === СОРТИРОВКА НОВОСТЕЙ ПО ДАТЕ (новые сверху) ===

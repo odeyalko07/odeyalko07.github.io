@@ -22,6 +22,17 @@
                 if (shadows === 'off' || theme === 'base') {
                     document.documentElement.classList.add('no-shadows');
                 }
+
+                // === Новогоднее оформление: декабрь и январь ===
+                var month = new Date().getMonth(); // 0 = январь, 11 = декабрь
+                if (month === 11 || month === 0) {
+                    document.documentElement.classList.add('new-year');
+                    if (month === 11) {
+                        document.documentElement.classList.add('ny-december');
+                    } else {
+                        document.documentElement.classList.add('ny-january');
+                    }
+                }
             } catch (e) {}
         })();
     </script>
@@ -29,6 +40,15 @@
 <body>
     <!-- Контейнер для случайных ярких точек (заполняется через JS) -->
     <div class="bg-dots" id="bgDots" aria-hidden="true"></div>
+
+    <!-- Снег (заполняется через JS, только в новогодний период) -->
+    <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+    <!-- Гирлянда (только в новогодний период) -->
+    <div class="garland" id="garland" aria-hidden="true">
+        <svg class="garland-wire" id="garlandWire" preserveAspectRatio="none"></svg>
+        <div class="garland-bulbs" id="garlandBulbs"></div>
+    </div>
 
     <header class="header glass">
         <div class="container header-inner">
@@ -40,13 +60,26 @@
             <!-- Обёртка: кнопка настроек + меню -->
             <div class="settings-wrap">
                 <button class="settings-btn glass-pill" id="settingsBtn" aria-expanded="false" aria-controls="settingsMenu" title="Настройки">
-                    ⚙️ Настройки
+                    <svg class="settings-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.24-1.12.55-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.43 7.43 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.04.7 1.62.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54c.58-.24 1.12-.55 1.62-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/>
+                    </svg>
+                    <span>Настройки</span>
                 </button>
 
                 <!-- Всплывающее меню настроек -->
                 <div class="settings-menu glass" id="settingsMenu" hidden>
+                    <div class="ny-menu-decor" aria-hidden="true">
+                        <span class="ny-corner ny-corner-tl">❄</span>
+                        <span class="ny-corner ny-corner-tr">❄</span>
+                        <span class="ny-corner ny-corner-bl">❄</span>
+                        <span class="ny-corner ny-corner-br">❄</span>
+                    </div>
+
                     <div class="settings-header">
-                        <h2 class="settings-title">Настройки</h2>
+                        <h2 class="settings-title">
+                            <span class="ny-title-icon" aria-hidden="true">🎄</span>
+                            Настройки
+                        </h2>
                         <button type="button" class="settings-close" id="settingsCloseBtn" title="Закрыть" aria-label="Закрыть настройки">
                             ✕
                         </button>
@@ -84,6 +117,11 @@
         <section class="hero glass">
             <h2>Привет, я Odeyalko07_</h2>
             <p>Добро пожаловать на мой личный сайт. Здесь я делюсь своими проектами и новостями.</p>
+
+            <!-- Новогодняя плашка (показывается только в декабре/январе) -->
+            <div class="ny-banner" aria-hidden="true">
+                <span class="ny-banner-text">🎄 С Новым годом и Рождеством! 🎁</span>
+            </div>
 
             <!-- Соцсети -->
             <div class="socials">
@@ -167,7 +205,7 @@
             </button>
             <div class="section-content" id="projectsContent">
                 <div class="items-list" id="projectsList">
-					<article class="project-item glass-inner">
+                    <article class="project-item glass-inner">
                         <h3 class="project-title">OdeyalkoPack</h3>
                         <a href="https://github.com/odeyalko07/OdeyalkoPack/" target="_blank" rel="noopener" class="project-link glass-pill">
                             Перейти к репозиторию →
@@ -218,8 +256,20 @@
     </main>
 
     <footer class="footer glass">
+        <div class="ny-footer-decor" aria-hidden="true">
+            <span class="ny-footer-snow ny-footer-snow-1">❄</span>
+            <span class="ny-footer-snow ny-footer-snow-2">❄</span>
+            <span class="ny-footer-snow ny-footer-snow-3">❄</span>
+            <span class="ny-footer-snow ny-footer-snow-4">❄</span>
+            <span class="ny-footer-snow ny-footer-snow-5">❄</span>
+        </div>
         <div class="container">
-            <p>© 2026 Odeyalko07_. Все права защищены. <span class="footer-tz">Время указано по Красноярску (UTC +07:00)</span></p>
+            <p class="ny-footer-line">
+                <span class="ny-footer-icon" aria-hidden="true">🎄</span>
+                © 2026 Odeyalko07_. Все права защищены.
+                <span class="footer-tz">Время указано по Красноярску (UTC +07:00)</span>
+                <span class="ny-footer-icon" aria-hidden="true">🎁</span>
+            </p>
         </div>
     </footer>
 
@@ -233,8 +283,17 @@
     <!-- Секретное меню разработчика (открывается 5 кликами по логотипу) -->
     <div class="dev-overlay" id="devOverlay" hidden>
         <div class="dev-menu glass" id="devMenu">
+            <div class="ny-menu-decor" aria-hidden="true">
+                <span class="ny-corner ny-corner-tl">❄</span>
+                <span class="ny-corner ny-corner-tr">❄</span>
+                <span class="ny-corner ny-corner-bl">❄</span>
+                <span class="ny-corner ny-corner-br">❄</span>
+            </div>
             <div class="dev-header">
-                <h2 class="dev-title">Меню разработчика</h2>
+                <h2 class="dev-title">
+                    <span class="ny-title-icon" aria-hidden="true">🛠️</span>
+                    Меню разработчика
+                </h2>
                 <button type="button" class="dev-close" id="devCloseBtn" title="Закрыть">✕</button>
             </div>
             <div class="dev-body">
